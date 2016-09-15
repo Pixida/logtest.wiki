@@ -1,3 +1,3 @@
 # Motivation
 
-Testing log files has shown to be a very demanding and time consuming task which usually ends up in enormous amounts of test code which can hardly be read and maintained. Why not chose another semi-programmatically approach that allows for driving even complex tests which are still easy to understand, easy to maintain and very reliable? This tool allows for finite automata-based testing of log files.
+Testing log files has shown to be a very demanding and time consuming task which usually ends up in enormous amounts of test code which can hardly be read and maintained. Why not better choose a semi-programmatically approach that allows for writing even complex tests which are still easy to understand, easy to maintain and very reliable? This tool allows for finite automata-based testing of log files.
