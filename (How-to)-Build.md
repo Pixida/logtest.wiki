@@ -22,4 +22,4 @@ There were two major artifacts generated inside the project tree and installed i
 
 1. `logtest-core/target/logtest-core-<version>.jar`: Library containing the automaton engine as well as built-in modules for reading log entries and reading automata from JSON definitions. Can be used by other applications to create and run automata programmatically.
 _\<tl;dr\> You will rarely need it._
-2. `logtest-buildserver-app/target/logtest-buildserver-app.jar`: Runnable jar serving as a command line tool for running automata on log files. This tool is useful for developing automata as well as for running automated tests on your buildserver.
+2. `logtest-buildserver-app/target/logtest-buildserver-app.jar`: Runnable jar serving as a command line tool for running automata on log files. This tool is useful for developing automata as well as for running automated tests on your locale machine or the buildserver.
