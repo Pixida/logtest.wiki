@@ -1,0 +1,129 @@
+The tool can solve some kinds of very well-known questions like
+
+> “How do I know for sure that the light inside of my fridge goes off when I close the door?”
+
+# Scenario
+
+Imagine we want to test if a fridge we just built works correctly.
+
+There is a manual test specification looking as follows:
+
+1. Switch power on.
+2. Configure temperature to 7°C.
+3. Wait 5 minutes.
+4. Open door.
+5. Close door immediately.
+6. Wait 2 minutes.
+7. Open door.
+8. Leave door open for a minute.
+9. Close door.
+10. Wait two minutes.
+11. Disconnect external power.
+
+Assume we just performed the described steps and captured the following log output:
+
+```
+5 System startup
+20 T=25°C
+1000 System startup completed
+5000 Temperature set to: 7°C
+60000 T=24°C
+120000 T=18°C
+180000 T=14°C
+240000 T=7°C
+360000 T=7°C
+360000 Door opened
+360500 Light state: on
+365000 Door closed
+365500 Light state: off
+420000 T=8°C
+480000 T=7°C
+485000 Door opened
+485500 Light state: on
+500000 Start alert: T=14°C
+540000 T=19°C
+545000 Door closed
+545500 Light state: off
+600000 T=18°C
+660000 T=14°C
+700000 Stop alert at T=7°C
+720000 T=7°C
+```
+
+There are a lot of hidden features buried in the log file. Can you spot them? After power on and setting the temperature to 7°C, the fridge starts cooling down until the target temperature is reached. Opening and closing the door turns the light on and off, but leaving the door open also increases the inside temperature. After a significant amount of time, the temperature rises too much and an audible alert starts in order to notify the user. When the configured temperature is restored, the alarm automatically turns off.
+
+Let’s create some meaningful tests for some core aspects which we consider very crucial for a fridge.
+
+# Preparation
+
+First we need to configure the "log reader", a module which is responsible for reading the log data and splitting them into log entities, each of them having a timestamp and a payload. The configuration is stored inside a JSON file which is later referenced when the automaton is ran on a log file. Let's use the designer to create a configuration for reading our log file.
+
+![Menu File -> New -> Log Reader](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/new-log-reader.png)
+
+In the configuration section, there are several options which should suffice for reading mostly all standard log file formats. The default configuration should be applicable for reading our test log file. To check this and get a feeling on what the log reader does, scroll down to the "Test Configuration" section, paste the log file into the box and click on "Read Log".
+
+![Testing the log reader](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/tutorial-log-reader-test.png)
+
+The table now shows all log entities that were extracted using the configuration above.
+
+After the log reader generates the expected results, the configuration can be saved using _File -> Save_. For this tutorial, we can always deal with the default configuration, so there's no need to reference the created one, but for real log files you will definitely use your own configuration.
+
+# The first automaton
+
+> In the beginning, there was an initial state.
+
+Let's test if the fridge started up correctly. This is probably the most basic case. It’s so intuitive that a simple grep would also do the whole job, but it’s a good idea to start with it to demonstrate some fundamentals of automaton based testing.
+
+An automaton consists of **states** and **edges** between them, where every edge can cause a **transition** between two states. Each edge is linked to a set of **conditions**. Once an **event** is received, actually a log entry, the conditions of the edge are evaluated and if they are "truethy", the edge becomes a **matching edge**. If there is a matching edge, the transition is performed, which means that the **active state** of the automaton is set to the target state of the edge. Otherwise, if there is no matching edge, nothing happens and the automaton proceeds with the next event.
+
+There are three types of states. There must be exactly one designated state which is active before the first event is received. It is called **initial state**. When all log events are processed, i.e. when the whole log file has been read, the test succeeds if the last state of the automaton is a so called **success state**. There’s also a third type called **failure state**, which we won’t use for now.
+
+Sounds very much complicated, but let's have a look at our automaton, it's quite simple.
+
+![Testing the log reader](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/fridge-starts-up-correctly.png)
+
+After the initial state is entered, all log lines are pushed into the automaton one after another in their original ordering as they appear in the log file. As long as no log line matches “System startup completed”, the automaton will reside in state “Fridge OFF”. When log line “System startup completed” is received, the regular expression condition of the edge matches and the active state changes to “Fridge ON”. “Fridge ON” is a succeeding state such that the automaton and thereby the test succeeds when the fridge starts up successfully, which is what we desire.
+
+## Using the designer to create the automaton
+
+![Menu File -> New -> Automaton](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/new-automaton.png)
+
+By right button clicking somewhere into a pane, a **new node can be inserted** by selecting the popup menu item.
+
+![Creating nodes](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/create-node.png)
+
+An **edge can be created** by right clicking the node and selecting the corresponding item in the popup menu. Afterwards, an edge follows the mouse pointer and is docked onto the target node by clicking onto it.
+
+![Creating edges](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/create-edge.png)
+
+**Nodes and edges can be configured** by clicking onto them (an edge is represented by the bulp on it) and modifying their properties on the right side of the window. By clicking into an empty space on the canvas, the options return to the **automatons global configuration**.
+
+For now, set the type of the inserted node to "Success" and give it a name to improve readability.
+
+![Configure node](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/state-fridge-ready-config.png)
+
+You can also assign a name to the initial node as shown in the automaton graph above.
+
+The edge is triggered whenever the message "startup completed" appears in a log entry, so the following configuration will do the magic.
+
+![Configure edge](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/edge-fridge-startup-config.png)
+
+## Using the designer for testing the automaton
+
+Automatons can easily be executed in the designer UI which is helpful when creating or debugging automatons. For running automated tests in productive build pipelines, there's a dedicated headless tool which is not explained in this tutorial, but documented elswehere in this Wiki.
+
+First, create a new test run.
+
+![Menu File -> New -> Test Run](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/new-test-run.png)
+
+And configure it as follows.
+
+![Test run configuration](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/test-run-configuration.png)
+
+Below the configuration you find a button "Run Test". After clicking it you should see the following output:
+
+![Test run execution](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/test-run-execution.png)
+
+**Congratulations, you just created and successfully executed your first automaton.** Maybe you found a new friend. Well, automatons are no "one fits all" solution. If you want to verify very complex behaviors or need a lot of programmatic execution logic for verification, you should better go with the common "lets code everything by ourself" approach. Nonethtless, good tests test only one behavior and can usually be modelled by an automaton right straightforward.
+
+Before you start playing around with it or create productive automatons, you should carefully read at least the following section, because there's something important which you should definitely know.
