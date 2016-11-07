@@ -148,7 +148,7 @@ Ouch, it fails even if the fridge works correctly. We got a false negative. What
 
 When a log event is processed, an automaton **performs as much transitions as possible**, before continuing with the next one. This behavior allows for testing some kind of complex behaviors, but it might be unexpected when wring simple tests like this. It’s a very important concept that you should always keep in mind, as being fooled by it can be very frustrating.
 
-Ok, so what can we do? Actually, there’s a quite simple way to solve this. We just tell the automaton not to proceed any further with the same log event after the “Fridge BOOTING” state is joined. Instead, the automaton waits for the next log event.
+Ok, so what can we do? Actually, there’s a quite simple way to solve this. We just tell the automaton not to proceed any further with the same log event after the “Fridge BOOTED” state is joined. Instead, the automaton waits for the next log event.
 
 ![Fridge runs steadily fixed](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/fridge-runs-steadily-fixed.png)
 
