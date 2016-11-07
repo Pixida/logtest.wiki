@@ -124,6 +124,6 @@ Below the configuration you find a button "Run Test". After clicking it you shou
 
 ![Test run execution](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/test-run-execution.png)
 
-**Congratulations, you just created and successfully executed your first automaton.** Maybe you found a new friend. Well, automatons are no "one fits all" solution. If you want to verify very complex behaviors or need a lot of programmatic execution logic for verification, you should better go with the common "lets code everything by ourself" approach. Nonetheless, good tests test only _one_ behavior and can usually be modelled by a very lean automaton.
+**Congratulations, you just created and successfully executed your first automaton.** Maybe you found a new friend. Well, automatons are no "one fits all" solution. If you want to verify very complex behaviors or need a lot of programmatic execution logic for verification, you should better go with the common "lets code everything by ourself" approach. Nonetheless, good tests test only _one_ behavior and can usually be modelled by very lean automatons.
 
 Before you start playing around with it or create productive automatons, you should carefully read at least the following section, because there's something important which you should definitely know.
