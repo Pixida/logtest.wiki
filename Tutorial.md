@@ -126,4 +126,32 @@ Below the configuration you find a button "Run Test". After clicking it you shou
 
 **Congratulations, you just created and successfully executed your first automaton.** Maybe you found a new friend. Well, automatons are no "one fits all" solution. If you want to verify very complex behaviors or need a lot of programmatic execution logic for verification, you should better go with the common "lets code everything by ourself" approach. Nonetheless, good tests test only _one_ behavior and can usually be modelled by very lean automatons.
 
-Before you start playing around with it or create productive automatons, you should carefully read at least the following section, because there's something important which you should definitely know.
+Before you start playing around with it or create productive automatons, you should carefully read at least the following section, because there's something important which you must definitely know. It will save you a lot of headache, I promise.
+
+# Budy automatons
+
+Now we can test if the software runs steadily, i.e. it does not reboot due to internal errors which might have occured during the test scenario. As we know, a system boot triggers the log event “System startup”. Consequently, all we have to do is to check if the log file contains that event once, and **exactly** once. Note that we have to end the regular expression with a "$" sign, as there's another log line "System startup completed" that we don't want to match.
+
+Consider the following automaton.
+
+![Fridge runs steadily](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/fridge-runs-steadily.png)
+
+It waits for the “System startup” message to enter the success state “Fridge bootet once”. If another “System startup” message is pushed into the automaton, it proceeds to an **error state**.
+
+Error states are sinks that can be used to improve the readability of an automaton. Whenever you want to mark a state explicitly as “test failure”, you should flag it as an error state. Error states must not have outgoing edges, i.e. once an error state is reached, the automaton will stop execution and reside in this state, such that later log entries won't accidentally drive your automaton to success, which would be a false positive test result.
+
+Try running that automaton on our log.
+
+![Fridge runs steadily fails](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/fridge-runs-steadily-fails.png)
+
+Ouch, it fails even if the fridge works correctly. We got a false negative. What happened?
+
+When a log event is processed, an automaton **performs as much transitions as possible**, before continuing with the next one. This behavior allows for testing some kind of complex behaviors, but it might be unexpected when wring simple tests like this. It’s a very important concept that you should always keep in mind, as being fooled by it can be very frustrating.
+
+Ok, so what can we do? Actually, there’s a quite simple way to solve this. We just tell the automaton not to proceed any further with the same log event after the “Fridge BOOTING” state is joined. Instead, the automaton waits for the next log event.
+
+![Fridge runs steadily fixed](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/fridge-runs-steadily-fixed.png)
+
+To be honest, you will rarely need this flag. For now, it’s very important to point out the business of automatons: **Given one log event, automatons always try to proceed as far they can.**
+
+At the same time, you don’t need to worry about circles though. In practice, they appear quite often and are automatically detected. When a circle is entered, the automaton will stop processing the current log entry and continue with the next one from the current state.
