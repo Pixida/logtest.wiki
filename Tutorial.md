@@ -128,7 +128,7 @@ Below the configuration you find a button "Run Test". After clicking it you shou
 
 Before you start playing around with it or create productive automatons, you should carefully read at least the following section, because there's something important which you must definitely know. It will save you a lot of headache, I promise.
 
-# Budy automatons
+# Busy automatons
 
 Now we can test if the software runs steadily, i.e. it does not reboot due to internal errors which might have occured during the test scenario. As we know, a system boot triggers the log event “System startup”. Consequently, all we have to do is to check if the log file contains that event once, and **exactly** once. Note that we have to end the regular expression with a "$" sign, as there's another log line "System startup completed" that we don't want to match.
 
