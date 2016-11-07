@@ -82,7 +82,7 @@ Sounds very much complicated, but let's have a look at our automaton, it's quite
 
 ![Testing the log reader](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/fridge-starts-up-correctly.png)
 
-After the initial state is entered, all log lines are pushed into the automaton one after another in their original ordering as they appear in the log file. As long as no log line matches “System startup completed”, the automaton will reside in state “Fridge OFF”. When log line “System startup completed” is received, the regular expression condition of the edge matches and the active state changes to “Fridge ON”. “Fridge ON” is a succeeding state such that the automaton and thereby the test succeeds when the fridge starts up successfully, which is what we desire.
+After the initial state is entered, all log lines are pushed into the automaton one after another in their original ordering as they appear in the log file. As long as no log line matches “startup completed”, the automaton will reside in state “Fridge OFF”. When log line “System startup completed” is received, the regular expression condition of the edge matches and the active state changes to “Fridge READY”. “Fridge READY” is a succeeding state such that the automaton and thereby the test succeeds when the fridge starts up successfully, which is what we desire.
 
 ## Using the designer to create the automaton
 
