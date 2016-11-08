@@ -162,6 +162,6 @@ Let's have a look.
 
 ![Light goes off when door is closed](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/light-goes-off-when-door-is-closed.png)
 
-We wait until the door is closed. Note that if the door is never closed, we also let the test fail, so we make sure we really test the desired behavior and spot useless tests that can be created by accident when changing the test specification. When the door is closed and the light turns off, we succeed. The conditions for entering the failure state are more crucial for this test. The light must turn off until either the door is opened again or the end of the log file is reached.
+We wait until the door is closed. Note that if the door is never closed, we also let the test fail, so we make sure we really test the desired behavior and spot useless tests that can be created by accident when changing the test specification. The condition for entering the failure state is more crucial for this test: The light must turn off until the door is opened again. If the end of the log file is reached, the automaton will still reside in the "Door just closed" state which is not accepting. At the same time, when the door is closed and the light turns off, we succeed. In this example, we actually do!
 
 Concluding this tutorial, _yes, the light turns off after the door is closed_. At least, our fridge seems to behave quite perfectly, so it's time to test somewhat more exciting products!
