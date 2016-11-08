@@ -155,3 +155,11 @@ Ok, so what can we do? Actually, there’s a quite simple way to solve this. We 
 To be honest, you will rarely need this flag. For now, it’s very important to point out the business of automatons: **Given one log event, automatons always try to proceed as far they can.**
 
 At the same time, you don’t need to worry about circles though. In practice, they appear quite often and are automatically detected. When a circle is entered, the automaton will stop processing the current log entry and continue with the next one from the current state.
+
+# And what about the light?
+
+Let's have a look.
+
+![Light goes off when door is closed](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/light-goes-off-when-door-is-closed.png)
+
+We wait until the door is closed. Note that if the door is never closed, we also let the test fail, so we make sure we really test the desired behavior and spot useless tests if we change the test specificatiion. When the door is closed, the light must turn off. The conditions for entering the failure state are more crucial for this test. The light must turn off either until the door is opened again, or the end of the log file is reached.
