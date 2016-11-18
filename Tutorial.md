@@ -164,7 +164,25 @@ Although this feature is the very basic function of a fridge, the example is alr
 
 In this example, we use scripting. Why should scripting be used when there are automatons? Automatons were made for not having to write any code, weren't they? Yes, in general, this is true. Scripting should be used only if really necessary, and in most cases, there will be no reason for it. Nonetheless, not every problem can be solved by only using states and transitions. From the formal languages theory, automatons can only recognize regular languages. In short this means that an automaton would need infinite states to represent infinite combinations of inputs. As the temperature is expressed as integer, we would need a state for every value - which is far from feasible.
 
+In the designer it's possible to select the desired script language as part of the automaton properties.
+
+![Script language selection in designer](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/automaton-config-script-language.png)
+
+The script in the "On Load" property is a handler which is called when the automaton is initialized. Consequently, it can be used to initialize variables used later on. Actually, we don't need it for this automaton, but we need lots of other stuff. There it goes:
+
 ![Temperature decreases when door is closed](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/temperature-decreases-when-door-is-closed.png)
+
+After entering the initial state, it is waited until the temperature is reported. When the regular expression matches, the temperature is stored in a matching group. When the edge is triggered afterwards, the **On Walk** handler is executed. As the edge is only "walked" after all conditions are truethy, it knows there is a valid matching in group 1 (as usual, 0 references the whole matching) and fetches by calling the corresponding built-in function. _It's strongly recommended always to parse numeric values to their type after they were obtained from the engine!_ The temperature is assigned to the variable T. Note that this T is not the T which appears in log entries reporting the current temperature.
+
+Now we wait in state "Wait for temperature report" until the temperature decreases. The conditions below the state will lead us back to this state and is triggered whenever a temperature is reported and when the temperature decreases. It will also save the updated temperature back to T. A **Check expression condition** is executed after the regular expression condition is checked, regardless of whether the regular expression matched or not, and must return true to make the condition itself true. Therefore, we first check if the matching group returns "not null" which indicates the regular expression matched. Afterwards, we check if the new temperatur is below or equal to the recent one. If yes, the edge is "walked" and the corresponding event handler updates the temperature variable T.
+
+Right beside the state "Wait for temperature report" we do the same, but trigger the edge if the temperature increased. Furthermore, the "on walk" handler is used to write some diagnostics to the log file of the automaton execution itself.
+
+Handling the door is quite easy. If the door is opened, the automaton suspends in state "Door open" until it is closed again. Note that the regular expressions match the whole payload by adding ^ and $ respectively.
+
+You can test the automaton by increasing some temperature in the log file, before the door was opened or after it was closed.
+
+As you can see, scripts are quite powerful but they can also make the logic behind the automaton very hard to understand. Designing automatons without scripting and still keeping the number of states and transitions low needs some practise. It's always good to start with very simple assumptions. And to have some sleep before stepping up to more complex ones.
 
 # And what about the light?
 
