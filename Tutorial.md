@@ -158,6 +158,14 @@ To be honest, you will rarely need this flag. For now, it’s very important to 
 
 At the same time, you don’t need to worry about circles though. In practice, they appear quite often and are automatically detected. When a circle is entered, the automaton will stop processing the current log entry and continue with the next one from the current state.
 
+# Test the compressor
+
+Although this feature is the very basic function of a fridge, the example is already quite complicated and uses a lot of techniques presented. For testing the compressor, we check if the temperature continuously decreases, but only while the door is closed.
+
+In this example, we use scripting. Why should scripting be used when there are automatons? Automatons were made for not having to write any code, weren't they? Yes, in general, this is true. Scripting should be used only if really necessary, and in most cases, there will be no reason for it. Nonetheless, not every problem can be solved by only using states and transitions. From the formal languages theory, automatons can only recognize regular languages. In short this means that an automaton would need infinite states to represent infinite combinations of inputs. As the temperature is expressed as integer, we would need a state for every value - which is far from feasible.
+
+![Temperature decreases when door is closed](https://github.com/Pixida/logtest/blob/master/logtest-wiki/src/main/resources/images/temperature-decreases-when-door-is-closed.png)
+
 # And what about the light?
 
 Let's have a look.
